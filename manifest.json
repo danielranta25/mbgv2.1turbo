@@ -1,0 +1,26 @@
+{
+  "name": "SIM-MBG — Monitoring Distribusi Makan Bergizi Gratis",
+  "short_name": "SIM-MBG",
+  "description": "Sistem Informasi Pendataan, Verifikasi, dan Monitoring Distribusi Makan Bergizi Gratis (MBG) Sekolah.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#162454",
+  "orientation": "portrait-primary",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

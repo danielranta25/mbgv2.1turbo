@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SIM-MBG — Sistem Informasi Pendataan & Monitoring Distribusi MBG Sekolah</title>
+  <meta name="description" content="Aplikasi web PWA pendataan, verifikasi, rekonsiliasi, dan pelaporan distribusi Makan Bergizi Gratis (MBG) Sekolah.">
+
+  <!-- PWA Metadata -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#162454">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <!-- Fonts & Icons (Sesuai Design System SIM-MBG) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Red+Hat+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..600,0..1&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS & SIM-MBG Design Tokens -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#047857',
+            'on-primary': '#FFFFFF',
+            'primary-container': '#D1FAE5',
+            'on-primary-container': '#064E3B',
+            'emerald-fresh': '#10B981',
+            'navy-shell': '#162454',
+            'on-navy-shell': '#FFFFFF',
+            'navy-shell-hover': '#1E2F6B',
+            'secondary': '#1E3A8A',
+            'on-secondary': '#FFFFFF',
+            'secondary-container': '#DBEAFE',
+            'on-secondary-container': '#1E3A8A',
+            'tertiary': '#B45309',
+            'on-tertiary': '#FFFFFF',
+            'tertiary-container': '#FEF3C7',
+            'on-tertiary-container': '#78350F',
+            'amber-citrus': '#F59E0B',
+            'error': '#DC2626',
+            'on-error': '#FFFFFF',
+            'error-container': '#FEE2E2',
+            'on-error-container': '#991B1B',
+            'coral-red': '#EF4444',
+            'canvas': '#F8FAFC',
+            'on-canvas': '#0F172A',
+            'surface': '#FFFFFF',
+            'on-surface': '#0F172A',
+            'surface-muted': '#F1F5F9',
+            'on-surface-muted': '#475569',
+            'outline': '#64748B',
+            'outline-variant': '#E2E8F0'
+          },
+          fontFamily: {
+            'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Instrument Sans"', 'sans-serif'],
+            'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'mono': ['"Red Hat Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- ====================================================================== -->
+  <!-- 1. LAYAR LOGIN & VERIFIKASI DOKUMEN PUBLIK                             -->
+  <!-- ====================================================================== -->
+  <section id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-navy-shell via-[#1B2D69] to-[#064E3B]">
+    <div class="w-full max-w-md bg-surface rounded-2xl shadow-xl border border-outline-variant overflow-hidden">
+      <div class="bg-navy-shell text-on-navy-shell px-6 py-6 flex items-center gap-3.5">
+        <img src="./icon-192.png" alt="Logo SIM-MBG" class="w-12 h-12 rounded-xl bg-white/10 p-1 object-contain">
+        <div>
+          <h1 class="font-headline text-xl font-bold tracking-tight">SIM-MBG Sekolah</h1>
+          <p id="loginSchoolName" class="text-xs text-secondary-container">Sistem Pendataan & Monitoring Makan Bergizi Gratis</p>
+        </div>
+      </div>
+
+      <div class="p-6 flex flex-col gap-4">
+        <div id="demoModeBadge" class="hidden rounded-xl bg-tertiary-container border border-amber-citrus px-3.5 py-2.5 text-xs text-on-tertiary-container">
+          <p class="font-label font-semibold flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-base">science</span>
+            Mode Demo Lokal Aktif
+          </p>
+          <p class="mt-0.5 leading-relaxed">
+            <code class="font-mono">GAS_URL</code> di <code class="font-mono">js/config.js</code> belum diisi. Pilih peran cepat di bawah untuk mencoba seluruh fitur secara instan!
+          </p>
+        </div>
+
+        <form id="loginForm" class="flex flex-col gap-3.5">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-xs font-semibold text-on-surface">Username / NIP</span>
+            <input id="loginUsername" type="text" autocomplete="username" required placeholder="Contoh: admin / petugas / walikelas"
+              class="min-h-[44px] px-3.5 rounded-xl border border-outline-variant bg-canvas text-sm focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-xs font-semibold text-on-surface">Kata Sandi</span>
+            <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi..."
+              class="min-h-[44px] px-3.5 rounded-xl border border-outline-variant bg-canvas text-sm focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+          <p id="loginError" class="hidden text-xs font-medium text-error bg-error-container px-3 py-2 rounded-lg"></p>
+          <button id="btnLoginSubmit" type="submit"
+            class="min-h-[46px] mt-1 w-full rounded-xl bg-primary hover:bg-on-primary-container text-on-primary font-label text-sm font-semibold flex items-center justify-center gap-2 transition-colors">
+            <span class="material-symbols-outlined text-lg">login</span>
+            <span>Masuk ke SIM-MBG</span>
+          </button>
+        </form>
+
+        <!-- Quick Demo Role Switcher (Hanya tampil jika Mode Demo Lokal) -->
+        <div id="demoQuickRoles" class="hidden pt-3 border-t border-outline-variant">
+          <p class="font-label text-xs font-semibold text-on-surface-muted mb-2">Masuk Cepat Demo (5 Peran):</p>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button type="button" data-demo-role="admin" class="min-h-[38px] px-2.5 rounded-lg bg-surface-muted hover:bg-primary-container hover:text-on-primary-container font-label font-semibold text-left transition-colors">Admin Sekolah</button>
+            <button type="button" data-demo-role="petugas" class="min-h-[38px] px-2.5 rounded-lg bg-surface-muted hover:bg-primary-container hover:text-on-primary-container font-label font-semibold text-left transition-colors">Petugas MBG</button>
+            <button type="button" data-demo-role="walikelas" class="min-h-[38px] px-2.5 rounded-lg bg-surface-muted hover:bg-primary-container hover:text-on-primary-container font-label font-semibold text-left transition-colors">Wali Kelas VII-A</button>
+            <button type="button" data-demo-role="kepsek" class="min-h-[38px] px-2.5 rounded-lg bg-surface-muted hover:bg-primary-container hover:text-on-primary-container font-label font-semibold text-left transition-colors">Kepala Sekolah</button>
+            <button type="button" data-demo-role="operator" class="col-span-2 min-h-[38px] px-2.5 rounded-lg bg-surface-muted hover:bg-secondary-container hover:text-on-secondary-container font-label font-semibold text-center transition-colors">Operator / Pengelola MBG</button>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-2 text-xs">
+          <button id="btnOpenPublicVerify" type="button" class="inline-flex items-center gap-1 font-label font-semibold text-secondary hover:underline">
+            <span class="material-symbols-outlined text-base">qr_code_scanner</span>
+            <span>Verifikasi Keaslian Dokumen QR</span>
+          </button>
+          <button id="btnInstallLogin" type="button" class="hidden inline-flex items-center gap-1 font-label font-semibold text-primary hover:underline">
+            <span class="material-symbols-outlined text-base">install_mobile</span>
+            <span>Pasang PWA</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- 2. APP SHELL UTAMA (DESKTOP SIDEBAR + TOP BAR + MOBILE BOTTOM NAV)     -->
+  <!-- ====================================================================== -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <!-- Desktop Sidebar (240px Navy Shell dengan Connected White Pill) -->
+    <aside class="hidden lg:flex w-60 bg-navy-shell text-on-navy-shell min-h-screen sticky top-0 h-screen flex-col justify-between shrink-0 z-30">
+      <div class="flex flex-col min-h-0 overflow-y-auto">
+        <div class="px-5 py-5 flex items-center gap-3 border-b border-navy-shell-hover">
+          <img src="./icon-192.png" alt="Logo SIM-MBG" class="w-10 h-10 rounded-lg bg-white/10 p-0.5 object-contain shrink-0">
+          <div class="min-w-0">
+            <p class="font-headline text-base font-bold text-on-navy-shell leading-tight">SIM-MBG</p>
+            <p id="sidebarSchoolName" class="text-xs text-secondary-container truncate">SMPN 1 Harapan</p>
+          </div>
+        </div>
+
+        <nav id="desktopNav" class="mt-5 flex flex-col gap-1" aria-label="Navigasi Utama">
+          <!-- Dirender dinamis sesuai RBAC -->
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-navy-shell-hover flex flex-col gap-3">
+        <button id="btnInstallSidebar" type="button"
+          class="hidden w-full min-h-[40px] px-3 rounded-xl bg-emerald-fresh text-white font-label text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-primary transition-colors">
+          <span class="material-symbols-outlined text-base">install_mobile</span>
+          <span>Pasang Aplikasi HP</span>
+        </button>
+
+        <div class="flex items-center gap-2.5">
+          <div id="sidebarAvatar" class="w-10 h-10 rounded-full bg-emerald-fresh/20 border border-emerald-fresh/40 text-white flex items-center justify-center font-label text-sm font-bold shrink-0">
+            AD
+          </div>
+          <div class="min-w-0">
+            <p id="sidebarUserName" class="font-label text-sm font-semibold text-white truncate">Pengguna</p>
+            <p id="sidebarUserRole" class="text-xs text-secondary-container truncate">Peran</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnChangePass" type="button" title="Ubah Sandi"
+            class="min-h-[40px] px-2.5 rounded-xl bg-navy-shell-hover hover:bg-secondary text-white font-label text-xs font-semibold flex items-center justify-center gap-1 transition-colors">
+            <span class="material-symbols-outlined text-base">key</span>
+            <span>Sandi</span>
+          </button>
+          <button id="btnLogout" type="button"
+            class="min-h-[40px] px-2.5 rounded-xl bg-navy-shell-hover hover:bg-error text-white font-label text-xs font-semibold flex items-center justify-center gap-1 transition-colors">
+            <span class="material-symbols-outlined text-base">logout</span>
+            <span>Keluar</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0 pb-20 lg:pb-0">
+      <!-- Top Bar (Sticky di Mobile & Desktop) -->
+      <header class="bg-navy-shell text-on-navy-shell px-4 lg:px-8 py-3.5 lg:py-4 flex items-center justify-between gap-3 sticky top-0 z-20 shadow-sm">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="./icon-192.png" alt="Logo" class="w-8 h-8 rounded-lg lg:hidden bg-white/10 p-0.5 shrink-0">
+          <div class="min-w-0">
+            <h1 id="topBarTitle" class="font-headline text-base lg:text-2xl font-bold text-white truncate">Monitoring Distribusi MBG</h1>
+            <p id="topBarSubtitle" class="text-xs lg:text-sm text-secondary-container truncate">Pantauan real-time penerimaan & verifikasi kelas</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Indikator Status Sync / Demo -->
+          <span id="syncIndicator" title="Status Sinkronisasi"
+            class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-navy-shell-hover text-xs font-label text-secondary-container">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-fresh"></span>
+            <span id="syncText">Tersinkron</span>
+          </span>
+
+          <!-- Pemilih Tanggal Aktif -->
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-navy-shell-hover text-white text-xs font-label cursor-pointer">
+            <span class="material-symbols-outlined text-base hidden sm:inline">calendar_today</span>
+            <input id="globalDatePicker" type="date" aria-label="Pilih Tanggal Aktif"
+              class="bg-transparent border-0 p-0 text-xs font-label text-white focus:ring-0 w-[112px] sm:w-[118px] cursor-pointer">
+          </label>
+
+          <!-- Tombol Refresh Cepat -->
+          <button id="btnQuickSync" type="button" aria-label="Segarkan Data" title="Segarkan Data"
+            class="w-10 h-10 rounded-xl bg-navy-shell-hover hover:bg-secondary text-white inline-flex items-center justify-center transition-colors">
+            <span id="iconSync" class="material-symbols-outlined text-xl">sync</span>
+          </button>
+
+          <!-- Tombol Dark Mode -->
+          <button id="btnDarkMode" type="button" aria-label="Mode Gelap" title="Ganti Mode Terang / Gelap"
+            class="w-10 h-10 rounded-xl bg-navy-shell-hover hover:bg-secondary text-white inline-flex items-center justify-center transition-colors">
+            <span id="iconDarkMode" class="material-symbols-outlined text-xl">dark_mode</span>
+          </button>
+
+          <!-- Tombol Notifikasi -->
+          <button id="btnNotif" type="button" aria-label="Notifikasi"
+            class="relative w-10 h-10 rounded-xl bg-navy-shell-hover hover:bg-secondary text-white inline-flex items-center justify-center transition-colors">
+            <span class="material-symbols-outlined text-xl">notifications</span>
+            <span id="notifBadge" class="hidden absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-error text-white font-label text-[11px] font-bold flex items-center justify-center tabular-nums">0</span>
+          </button>
+
+          <!-- Menu Akun Mobile -->
+          <button id="btnMobileMenu" type="button" aria-label="Menu Lainnya"
+            class="lg:hidden w-10 h-10 rounded-xl bg-navy-shell-hover text-white inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-xl">menu</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main SPA Content Container (Semua view dirender instan 0ms) -->
+      <main id="mainContent" class="p-4 lg:p-8 flex-1 max-w-[1600px] w-full mx-auto">
+        <div id="view-dashboard" class="spa-view"></div>
+        <div id="view-penerimaan" class="spa-view"></div>
+        <div id="view-checklist" class="spa-view"></div>
+        <div id="view-laporan" class="spa-view"></div>
+        <div id="view-dokumen" class="spa-view"></div>
+        <div id="view-master" class="spa-view"></div>
+        <div id="view-pengaturan" class="spa-view"></div>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav id="mobileBottomNav" class="lg:hidden bottom-nav fixed bottom-0 inset-x-0 bg-surface border-t border-outline-variant px-2 pt-1.5 grid grid-cols-5 z-30 shadow-lg" aria-label="Navigasi Bawah">
+      <!-- Dirender dinamis sesuai RBAC -->
+    </nav>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- 3. DRAWER MOBILE / MODAL UNIVERSAL / TOAST / PRINT AREA                -->
+  <!-- ====================================================================== -->
+  <div id="mobileDrawer" class="hidden fixed inset-0 z-50 lg:hidden">
+    <div id="mobileDrawerBackdrop" class="absolute inset-0 bg-slate-900/60"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-72 bg-navy-shell text-white p-5 flex flex-col justify-between shadow-2xl">
+      <div class="flex flex-col gap-4 overflow-y-auto">
+        <div class="flex items-center justify-between pb-3 border-b border-navy-shell-hover">
+          <div class="min-w-0">
+            <p id="drawerUserName" class="font-label text-sm font-bold truncate">Pengguna</p>
+            <p id="drawerUserRole" class="text-xs text-secondary-container truncate">Peran</p>
+          </div>
+          <button id="btnCloseDrawer" type="button" class="w-9 h-9 rounded-lg bg-navy-shell-hover flex items-center justify-center">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div id="drawerNavList" class="flex flex-col gap-1.5"></div>
+      </div>
+      <div class="flex flex-col gap-2 pt-3 border-t border-navy-shell-hover">
+        <button id="btnInstallDrawer" type="button" class="hidden min-h-[42px] rounded-xl bg-emerald-fresh text-white font-label text-xs font-semibold flex items-center justify-center gap-1.5">
+          <span class="material-symbols-outlined text-base">install_mobile</span>
+          <span>Pasang Aplikasi di HP</span>
+        </button>
+        <button id="btnDrawerChangePass" type="button" class="min-h-[42px] rounded-xl bg-navy-shell-hover text-white font-label text-xs font-semibold flex items-center justify-center gap-1.5">
+          <span class="material-symbols-outlined text-base">key</span>
+          <span>Ubah Kata Sandi</span>
+        </button>
+        <button id="btnDrawerLogout" type="button" class="min-h-[42px] rounded-xl bg-error text-white font-label text-xs font-semibold flex items-center justify-center gap-1.5">
+          <span class="material-symbols-outlined text-base">logout</span>
+          <span>Keluar Aplikasi</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Universal Modal -->
+  <div id="appModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div id="modalBackdrop" class="absolute inset-0 bg-slate-900/60"></div>
+    <div class="relative w-full max-w-xl max-h-[90vh] overflow-y-auto bg-surface rounded-2xl border border-outline-variant shadow-2xl">
+      <div class="sticky top-0 bg-surface border-b border-outline-variant px-5 py-4 flex items-center justify-between gap-3 z-10">
+        <h3 id="modalTitle" class="font-headline text-base font-bold text-on-surface">Judul Modal</h3>
+        <button id="btnCloseModal" type="button" class="w-9 h-9 rounded-lg hover:bg-surface-muted flex items-center justify-center text-on-surface-muted">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div id="modalBody" class="p-5"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Area Cetak PDF Resmi A4 -->
+  <div id="printArea" class="hidden"></div>
+
+  <!-- Scripts (Modular, Defer-Safe Order) -->
+  <script src="./js/config.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/charts.js"></script>
+  <script src="./js/export.js"></script>
+  <script src="./js/doc-engine.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

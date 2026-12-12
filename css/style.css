@@ -1,0 +1,162 @@
+/* ==========================================================================
+   SIM-MBG Design System Stylesheet
+   Minimalis Modern Hijau Gizi + Shell Navy Pendidikan + Mobile-First Instan
+   ========================================================================== */
+
+:root {
+  --primary: #047857;
+  --emerald-fresh: #10B981;
+  --navy-shell: #162454;
+  --navy-shell-hover: #1E2F6B;
+  --secondary: #1E3A8A;
+  --amber-citrus: #F59E0B;
+  --coral-red: #EF4444;
+  --canvas: #F8FAFC;
+  --surface: #FFFFFF;
+  --outline-variant: #E2E8F0;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  min-height: 100%;
+  scroll-behavior: smooth;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  user-select: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sidebar Active Pill — menyambung rapi ke kanvas sesuai Stitch */
+.nav-item {
+  transition: background-color 120ms ease-out, color 120ms ease-out, transform 120ms ease-out;
+}
+.nav-item.active {
+  background-color: #F8FAFC;
+  color: #162454;
+  font-weight: 700;
+}
+.dark .nav-item.active {
+  background-color: #0F172A;
+  color: #FFFFFF;
+}
+
+/* Bottom Navigation Bar Mobile */
+.bottom-nav {
+  padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
+}
+.bottom-nav-item.active {
+  color: #047857;
+}
+.dark .bottom-nav-item.active {
+  color: #10B981;
+}
+
+/* SPA View Transitions (cepat & ringan tanpa delay) */
+.spa-view {
+  display: none;
+  animation: fadeSlideIn 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+.spa-view.active {
+  display: block;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Toast Notification */
+.toast-enter {
+  animation: toastSlide 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+@keyframes toastSlide {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Custom thin scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+/* Dark mode overrides for semantic surfaces */
+.dark body,
+.dark .bg-canvas {
+  background-color: #0F172A !important;
+  color: #F1F5F9 !important;
+}
+.dark .bg-surface {
+  background-color: #1E293B !important;
+  color: #F1F5F9 !important;
+}
+.dark .bg-surface-muted {
+  background-color: #334155 !important;
+  color: #E2E8F0 !important;
+}
+.dark .border-outline-variant {
+  border-color: #334155 !important;
+}
+.dark .text-on-surface,
+.dark .text-on-canvas {
+  color: #F8FAFC !important;
+}
+.dark .text-on-surface-muted,
+.dark .text-outline {
+  color: #94A3B8 !important;
+}
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: #0F172A !important;
+  color: #F8FAFC !important;
+  border-color: #475569 !important;
+}
+
+/* Checklist button micro-feedback */
+.chk-btn {
+  transition: background-color 100ms ease-out, color 100ms ease-out, transform 80ms ease-out;
+}
+.chk-btn:active {
+  transform: scale(0.96);
+}
+
+/* Print Stylesheet untuk Cetak Laporan Resmi */
+@media print {
+  body * { visibility: hidden; }
+  #printArea, #printArea * { visibility: visible; }
+  #printArea {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+}
